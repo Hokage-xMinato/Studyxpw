@@ -20,34 +20,35 @@
 </head>
 <body>
   <iframe
-  id="securedFrame"
-  src=""
-  sandbox="allow-same-origin allow-scripts allow-forms"
-  allowfullscreen>
+    id="securedFrame"
+    src=""
+    sandbox="allow-same-origin allow-scripts allow-forms"
+    allowfullscreen>
   </iframe>
-  
+
   <script>
     // Base64 encoded URL: https://pwxavengers.netlify.app
     const base64EncodedURL = 'aHR0cHM6Ly9wd3hhdmVuZ2Vycy5uZXRsaWZ5LmFwcA==';
-
-    // Decode the Base64 string
     const decodedURL = atob(base64EncodedURL);
     const allowedHost = new URL(decodedURL).hostname;
 
     const iframe = document.getElementById('securedFrame');
     iframe.src = decodedURL;
 
-    // Restrict navigation to same domain
+    // Disable alert/prompt/confirm globally on this page
+    window.alert = function () {};
+    window.confirm = function () { return false; };
+    window.prompt = function () { return null; };
+
+    // Prevent iframe from navigating to another domain
     iframe.onload = function () {
       try {
         const currentHost = iframe.contentWindow.location.hostname;
         if (!currentHost.endsWith(allowedHost)) {
-          alert('External navigation blocked!');
-          iframe.src = decodedURL;
+          iframe.src = decodedURL; // silently reset
         }
       } catch (error) {
-        // If iframe navigated to another origin (CORS), block it
-        alert('External navigation blocked by security!');
+        // Cross-origin (external site): block and reset
         iframe.src = decodedURL;
       }
     };
