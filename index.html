@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PWX Avengers</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+    }
+    iframe {
+      border: none;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="securedFrame" src="" allowfullscreen></iframe>
+
+  <script>
+    // Base64 encoded URL: https://pwxavengers.netlify.app
+    const base64EncodedURL = 'aHR0cHM6Ly9wd3hhdmVuZ2Vycy5uZXRsaWZ5LmFwcA==';
+
+    // Decode the Base64 string
+    const decodedURL = atob(base64EncodedURL);
+    const allowedHost = new URL(decodedURL).hostname;
+
+    const iframe = document.getElementById('securedFrame');
+    iframe.src = decodedURL;
+
+    // Restrict navigation to same domain
+    iframe.onload = function () {
+      try {
+        const currentHost = iframe.contentWindow.location.hostname;
+        if (!currentHost.endsWith(allowedHost)) {
+          alert('External navigation blocked!');
+          iframe.src = decodedURL;
+        }
+      } catch (error) {
+        // If iframe navigated to another origin (CORS), block it
+        alert('External navigation blocked by security!');
+        iframe.src = decodedURL;
+      }
+    };
+  </script>
+</body>
+</html>
