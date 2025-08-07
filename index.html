@@ -27,7 +27,7 @@
   </iframe>
 
   <script>
-    // Base64 encoded URL: https://pwxavengers.netlify.app
+    // Base64 encoded domain URL
     const base64EncodedURL = 'aHR0cHM6Ly9wd3hhdmVuZ2Vycy5uZXRsaWZ5LmFwcA==';
     const decodedURL = atob(base64EncodedURL);
     const allowedHost = new URL(decodedURL).hostname;
@@ -35,22 +35,31 @@
     const iframe = document.getElementById('securedFrame');
     iframe.src = decodedURL;
 
-    // Disable alert/prompt/confirm globally on this page
-    window.alert = function () {};
-    window.confirm = function () { return false; };
-    window.prompt = function () { return null; };
+    // Disable alert/prompt/confirm globally (on parent)
+    window.alert = () => {};
+    window.confirm = () => false;
+    window.prompt = () => null;
 
-    // Prevent iframe from navigating to another domain
+    // Run validation once after short delay (to prevent reload loop)
+    let checkedOnce = false;
+
     iframe.onload = function () {
-      try {
-        const currentHost = iframe.contentWindow.location.hostname;
-        if (!currentHost.endsWith(allowedHost)) {
-          iframe.src = decodedURL; // silently reset
+      if (checkedOnce) return; // Only check once
+      checkedOnce = true;
+
+      // Delay a bit to allow iframe to stabilize
+      setTimeout(() => {
+        try {
+          const currentHost = iframe.contentWindow.location.hostname;
+          if (!currentHost.endsWith(allowedHost)) {
+            // Invalid domain — reset once
+            iframe.src = decodedURL;
+          }
+        } catch (error) {
+          // Cross-origin or blocked access — only reload once
+          iframe.src = decodedURL;
         }
-      } catch (error) {
-        // Cross-origin (external site): block and reset
-        iframe.src = decodedURL;
-      }
+      }, 1000); // wait 1 second after load
     };
   </script>
 </body>
