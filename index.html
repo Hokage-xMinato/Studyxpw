@@ -19,8 +19,13 @@
   </style>
 </head>
 <body>
-  <iframe id="securedFrame" src="" allowfullscreen></iframe>
-
+  <iframe
+  id="securedFrame"
+  src=""
+  sandbox="allow-same-origin allow-scripts allow-forms"
+  allowfullscreen>
+  </iframe>
+  
   <script>
     // Base64 encoded URL: https://pwxavengers.netlify.app
     const base64EncodedURL = 'aHR0cHM6Ly9wd3hhdmVuZ2Vycy5uZXRsaWZ5LmFwcA==';
